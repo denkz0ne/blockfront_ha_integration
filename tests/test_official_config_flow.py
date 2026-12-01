@@ -62,7 +62,6 @@ async def test_options_validate_optional_key_and_preserve_metric_selection(hass)
         {
             "api_base_url": DEFAULT_URL,
             "api_key": "official-test-key",
-            "enabled_metrics": ["kills", "rank"],
             "vuis_profile_interval": 900,
             "vuis_matches_interval": 900,
             "vuis_brigade_interval": 1800,
@@ -80,7 +79,7 @@ async def test_options_validate_optional_key_and_preserve_metric_selection(hass)
         result = await hass.config_entries.options.async_configure(form["flow_id"], submitted)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options["api_key"] == "official-test-key"
-    assert entry.options["enabled_metrics"] == ["kills", "rank"]
+    assert entry.options["enabled_metrics"] == ["kills"]
     api_class.return_value.get.assert_awaited_once_with("player", uuid=UUID)
 
     form = await hass.config_entries.options.async_init(entry.entry_id)
@@ -88,7 +87,7 @@ async def test_options_validate_optional_key_and_preserve_metric_selection(hass)
     result = await hass.config_entries.options.async_configure(form["flow_id"], submitted)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert entry.options["api_key"] == ""
-    assert entry.options["enabled_metrics"] == ["kills", "rank"]
+    assert entry.options["enabled_metrics"] == ["kills"]
 
 
 async def test_setup_registers_selected_vuis_entities_without_official_key(hass):
