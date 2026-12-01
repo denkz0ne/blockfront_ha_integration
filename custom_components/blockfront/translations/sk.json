@@ -59,6 +59,14 @@
           "rate_limited": "Limit požiadaviek"
         }
       }
+    },
+    "camera": {
+      "rank_image": {
+        "name": "Obrázok hodnosti"
+      },
+      "skill_rank_image": {
+        "name": "Obrázok skill ranku"
+      }
     }
   }
 }

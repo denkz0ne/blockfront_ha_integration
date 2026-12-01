@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.4 — 2026-12-01
+
+- Add Rank and Skill Rank camera entities that serve the current Vuis badge through Home Assistant, with URL validation and a short image cache.
+- Keep the profile image and rank cameras enabled during integration reload; camera entities follow their corresponding sensor selection.
+
 ## 1.0.3 — 2026-12-01
 
 - Add a 128 px MC-Heads player avatar as a Home Assistant image entity.

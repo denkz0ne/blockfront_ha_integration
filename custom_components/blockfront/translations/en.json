@@ -326,6 +326,14 @@
       "bootcamp": {
         "name": "Completed bootcamp"
       }
+    },
+    "camera": {
+      "rank_image": {
+        "name": "Rank image"
+      },
+      "skill_rank_image": {
+        "name": "Skill rank image"
+      }
     }
   }
 }
