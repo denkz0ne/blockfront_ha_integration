@@ -7,7 +7,7 @@ import re
 from datetime import UTC, datetime
 from html.parser import HTMLParser
 from time import monotonic
-from urllib.parse import quote
+from urllib.parse import quote, urljoin
 
 import aiohttp
 
@@ -62,7 +62,7 @@ class _PageParser(HTMLParser):
         elif tag == "a":
             self._link = {"href": attrs.get("href", ""), "text": []}
         elif tag == "img":
-            self.images.append(attrs.get("src", ""))
+            self.images.append(attrs.get("src") or attrs.get("data-src", ""))
 
     def handle_endtag(self, tag):
         if tag in self._BLOCKS or tag in {"td", "th"}:
@@ -246,6 +246,23 @@ def parse_profile(source, expected_uuid=None):
     if expected_uuid and identity != expected_uuid.lower():
         raise VuisError("Vuis profile username now points to a different player")
 
+    profile_url = f"{BASE_URL}players/{quote(username, safe='')}/stats"
+    image_urls = [urljoin(profile_url, src) for src in page.images if src]
+    avatar_index = next(
+        (index for index, image_url in enumerate(image_urls) if UUID_RE.search(image_url)),
+        None,
+    )
+    rank_image_url = (
+        image_urls[avatar_index + 1]
+        if avatar_index is not None and avatar_index + 1 < len(image_urls)
+        else None
+    )
+    skill_rank_image_url = (
+        image_urls[avatar_index + 2]
+        if avatar_index is not None and avatar_index + 2 < len(image_urls)
+        else None
+    )
+
     values = {
         "username": username,
         "rank": _field(page.lines, "Rank"),
@@ -332,6 +349,8 @@ def parse_profile(source, expected_uuid=None):
         "player_uuid": identity,
         "username": username,
         "brigade_tag": values["brigade_tag"],
+        "rank_image_url": rank_image_url,
+        "skill_rank_image_url": skill_rank_image_url,
         "time_played_precision_hours": 0.1,
         "time_played_is_rounded": values["time_played"] is not None,
         "class_exp_available": sorted(class_exp),

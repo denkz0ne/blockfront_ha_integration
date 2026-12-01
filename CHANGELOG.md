@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3 — 2026-12-01
+
+- Add a 128 px MC-Heads player avatar as a Home Assistant image entity.
+- Attach the matching Vuis rank and skill-rank badges to their sensors as entity pictures and expose badge URLs as attributes.
+
 ## 1.0.2 — 2026-12-01
 
 - Fix the escaped Vuis profile-heading expression that prevented valid player profiles from being recognized.

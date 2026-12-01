@@ -325,6 +325,11 @@
       "bootcamp": {
         "name": "Completed bootcamp"
       }
+    },
+    "image": {
+      "profile_image": {
+        "name": "Profile image"
+      }
     }
   }
 }
