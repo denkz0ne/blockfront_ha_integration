@@ -421,9 +421,58 @@ def selected(entry, row):
     return row["key"] in configured if configured is not None else True
 
 
-def create_official_runtime(hass, entry, rows):
-    """Create only selected endpoint coordinators and their prerequisites."""
-    endpoints = {row["endpoint"] for row in rows if selected(entry, row)}
+def reconcile_enabled_metrics(rows, coordinators, previous_metrics):
+    """Sync enabled entities from successful Vuis parser results.
+
+    A failed endpoint keeps its previous selection. API-only fallback data does
+    not establish that a Vuis parser field exists. Zero and False are valid.
+    """
+    parsed_values = {}
+    for endpoint, coordinator in coordinators.items():
+        data = coordinator.data
+        if not coordinator.last_update_success or data is None:
+            continue
+        attributes = data.get("attributes") or {}
+        if attributes.get("source") == "official_api_fallback":
+            continue
+        values = dict(data.get("values") or {})
+        for key in (attributes.get("fallback_sources") or {}):
+            values.pop(key, None)
+        if attributes.get("fallback_source") == "official_api":
+            values.pop("brigade_name", None)
+            values.pop("brigade_member_count", None)
+        parsed_values[endpoint] = values
+
+    if not parsed_values:
+        return None
+
+    previous = set(
+        previous_metrics
+        if previous_metrics is not None
+        else (row["key"] for row in rows if not row.get("diagnostic"))
+    )
+    enabled = []
+    for row in rows:
+        if row.get("diagnostic"):
+            continue
+        endpoint = row["endpoint"]
+        if endpoint not in parsed_values:
+            if row["key"] in previous:
+                enabled.append(row["key"])
+            continue
+        value_key = row.get("value_key", row["key"])
+        if parsed_values[endpoint].get(value_key) is not None:
+            enabled.append(row["key"])
+    return enabled
+
+
+def create_official_runtime(hass, entry, rows, *, include_all=False):
+    """Create selected endpoint coordinators, or all families for discovery."""
+    endpoints = (
+        {row["endpoint"] for row in rows if not row.get("diagnostic")}
+        if include_all
+        else {row["endpoint"] for row in rows if selected(entry, row)}
+    )
     if "vuis_brigade" in endpoints:
         endpoints.add("vuis_profile")
     session = async_get_clientsession(hass)

@@ -27,7 +27,7 @@ def test_profile_numbers_rank_progress_classes_and_player_uuid():
         )
     )
     page = f"""
-      <h1>Stats for player denkz0ne</h1>
+      <h1>stats for player denkz0ne</h1>
       <img src="/avatars/{UUID}.png">
       <div>Rank: <span>Lt. Colonel</span></div>
       <div>Skill Rank: <span>Iron Master</span></div>

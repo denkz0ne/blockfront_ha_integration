@@ -27,14 +27,13 @@
     "step": {
       "init": {
         "title": "Vuis + Official API data",
-        "description": "Vuis provides the public player profile, latest match and brigade statistics. An optional official API key fills fields that Vuis does not return. UUID is retained internally for stable entity identity. Select the values to create and set the refresh intervals.",
+        "description": "Vuis provides the public player profile, latest match and brigade statistics. Entities are automatically enabled or disabled from successfully parsed Vuis data whenever the integration loads or is reloaded. If a parser endpoint fails, its previous entity selection is retained. An optional official API key fills supported values; set the refresh intervals here.",
         "data": {
           "username": "Player name",
           "player_uuid": "Player UUID",
           "api_base_url": "Official API base URL",
           "api_key": "Official API key (optional)",
           "remove_api_key": "Remove saved API key",
-          "enabled_metrics": "Enabled data and entities",
           "vuis_profile_interval": "Vuis player profile refresh (seconds)",
           "vuis_matches_interval": "Vuis latest match refresh (seconds)",
           "vuis_brigade_interval": "Vuis brigade refresh (seconds)"

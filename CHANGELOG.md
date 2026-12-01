@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 — 2026-12-01
+
+- Fix the escaped Vuis profile-heading expression that prevented valid player profiles from being recognized.
+- Reconcile enabled entities from successful Vuis parser results on every integration setup or reload; keep the prior selection when an endpoint fails.
+- Remove manual metric selection from Configure; the integration now owns parser-based availability.
+
 ## 1.0.1 — 2026-12-01
 
 - Parse the current lowercase Vuis profile heading and nested rank/skill-rank markup.

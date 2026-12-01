@@ -7,7 +7,11 @@ from homeassistant.helpers.entity_registry import RegistryEntryDisabler
 
 from custom_components.blockfront import async_migrate_entry, async_setup_entry
 from custom_components.blockfront.official import DEFAULT_URL
-from custom_components.blockfront.official_runtime import catalog, selected
+from custom_components.blockfront.official_runtime import (
+    catalog,
+    reconcile_enabled_metrics,
+    selected,
+)
 from custom_components.blockfront.sensor import VuisSensor
 
 UUID = "85c194ce-8ae5-4736-bf14-7e9bdd204c66"
@@ -122,3 +126,50 @@ async def test_registry_disables_unsupported_entities_and_respects_user_choice()
         assert registry.async_update_entity.call_args_list == [
             call("sensor.assists", disabled_by=RegistryEntryDisabler.INTEGRATION)
         ]
+
+
+def test_parser_results_sync_entities_and_failed_endpoints_keep_previous_selection():
+    rows = catalog()
+    previous = [
+        "kills",
+        "deaths",
+        "rank",
+        "bootcamp",
+        "latest_match",
+        "latest_match_map",
+        "brigade_name",
+    ]
+    runtime = {
+        "vuis_profile": SimpleNamespace(
+            last_update_success=True,
+            data={
+                "values": {"kills": 0, "rank": "Colonel", "bootcamp": False},
+                "attributes": {"source": "vuis.dev"},
+            },
+        ),
+        "vuis_matches": SimpleNamespace(last_update_success=False, data=None),
+        "vuis_brigade": SimpleNamespace(
+            last_update_success=True,
+            data={"values": {}, "attributes": {"source": "vuis.dev"}},
+        ),
+    }
+
+    enabled = reconcile_enabled_metrics(rows, runtime, previous)
+
+    assert set(enabled) == {"kills", "rank", "bootcamp", "latest_match", "latest_match_map"}
+
+
+def test_official_api_fallback_does_not_change_parser_entity_selection():
+    rows = catalog()
+    previous = ["kills", "latest_match"]
+    runtime = {
+        "vuis_profile": SimpleNamespace(
+            last_update_success=True,
+            data={
+                "values": {"kills": 123},
+                "attributes": {"source": "official_api_fallback"},
+            },
+        )
+    }
+
+    assert reconcile_enabled_metrics(rows, runtime, previous) is None
