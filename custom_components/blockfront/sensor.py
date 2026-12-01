@@ -56,6 +56,18 @@ class VuisSensor(CoordinatorEntity, SensorEntity):
         )
 
     @property
+    def entity_picture(self):
+        """Show the matching Vuis rank badge on rank sensors."""
+        image_key = {
+            "rank": "rank_image_url",
+            "skill_rank": "skill_rank_image_url",
+        }.get(self.row["key"])
+        if image_key is None:
+            return None
+        attributes = (self.coordinator.data or {}).get("attributes") or {}
+        return attributes.get(image_key)
+
+    @property
     def available(self):
         if self.row.get("diagnostic"):
             return True
@@ -79,6 +91,13 @@ class VuisSensor(CoordinatorEntity, SensorEntity):
     def extra_state_attributes(self):
         data = self.coordinator.data or {}
         attrs = dict(data.get("attributes", {}))
+        if self.row["key"] == "rank":
+            attrs.pop("skill_rank_image_url", None)
+        elif self.row["key"] == "skill_rank":
+            attrs.pop("rank_image_url", None)
+        else:
+            attrs.pop("rank_image_url", None)
+            attrs.pop("skill_rank_image_url", None)
         attrs["endpoint"] = self.row["endpoint"]
         if self.row.get("diagnostic"):
             attrs["last_error"] = (
