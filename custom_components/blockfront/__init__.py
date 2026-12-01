@@ -15,6 +15,7 @@ from .official_runtime import (
 from .vuis import VuisError, resolve_player
 
 DOMAIN = "blockfront"
+PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON, Platform.IMAGE]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
@@ -85,7 +86,7 @@ async def async_setup_entry(hass, entry):
         elif enabled and entity.disabled_by == er.RegistryEntryDisabler.INTEGRATION:
             registry.async_update_entity(entity.entity_id, disabled_by=None)
     await hass.config_entries.async_forward_entry_setups(
-        entry, [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON]
+        entry, PLATFORMS
     )
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
 
@@ -98,5 +99,5 @@ async def async_reload_entry(hass, entry):
 
 async def async_unload_entry(hass, entry):
     return await hass.config_entries.async_unload_platforms(
-        entry, [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON]
+        entry, PLATFORMS
     )
