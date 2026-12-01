@@ -16,6 +16,10 @@ The integration creates selected sensors for:
 - The latest match result, personal score and combat line, placement, map, mode, team, exact end time, and the two team totals.
 - Brigade name, tag, your role, member count/capacity, rank, and score.
 - Bootcamp completion as a binary sensor.
+- A 128 px Minecraft profile avatar as an image entity from MC-Heads.
+- Rank and skill-rank sensors with their matching Vuis badge as the entity picture; each sensor also exposes its own badge URL attribute.
+
+Use the Rank and Skill Rank sensors directly in entity cards to show their badges. The profile image is a separate image entity and can be placed in a Picture Entity card. MC-Heads documents UUID-based avatar URLs and caches avatars upstream.
 
 Vuis map pages, map statistics, the full latest-match player table, match duration, team casualties, global online count, official monthly standings, map ratings, captures, K/HS, and Commander XP are not exposed as integration entities.
 
