@@ -141,9 +141,19 @@ class BlockFrontRankCamera(Camera):
             ) as response:
                 if response.status != 200 or response.content_type != "image/png":
                     return None
-                if response.content_length is not None and response.content_length > MAX_IMAGE_BYTES:
+                if (
+                    response.content_length is not None
+                    and response.content_length > MAX_IMAGE_BYTES
+                ):
                     return None
-                image = await response.read()
+                chunks = []
+                size = 0
+                async for chunk in response.content.iter_chunked(64 * 1024):
+                    size += len(chunk)
+                    if size > MAX_IMAGE_BYTES:
+                        return None
+                    chunks.append(chunk)
+                image = b"".join(chunks)
         except (aiohttp.ClientError, asyncio.TimeoutError):
             return None
         if (
