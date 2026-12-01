@@ -330,6 +330,14 @@
       "profile_image": {
         "name": "Profile image"
       }
+    },
+    "camera": {
+      "rank_image": {
+        "name": "Rank image"
+      },
+      "skill_rank_image": {
+        "name": "Skill rank image"
+      }
     }
   }
 }

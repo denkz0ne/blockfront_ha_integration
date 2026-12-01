@@ -15,7 +15,13 @@ from .official_runtime import (
 from .vuis import VuisError, resolve_player
 
 DOMAIN = "blockfront"
-PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR, Platform.BUTTON, Platform.IMAGE]
+PLATFORMS = [
+    Platform.SENSOR,
+    Platform.BINARY_SENSOR,
+    Platform.BUTTON,
+    Platform.IMAGE,
+    Platform.CAMERA,
+]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
@@ -76,9 +82,16 @@ async def async_setup_entry(hass, entry):
     registry = er.async_get(hass)
     uuid = entry.data["player_uuid"]
     supported = {f"{uuid}_{row['key']}": row for row in rows}
+    supported[f"{uuid}_profile_image"] = {"always_enabled": True}
+    for key in ("rank", "skill_rank"):
+        row = next((item for item in rows if item["key"] == key), None)
+        if row is not None:
+            supported[f"{uuid}_{key}_camera"] = row
     for entity in er.async_entries_for_config_entry(registry, entry.entry_id):
         row = supported.get(entity.unique_id)
-        enabled = row is not None and selected(entry, row)
+        enabled = row is not None and (
+            row.get("always_enabled", False) or selected(entry, row)
+        )
         if not enabled and entity.disabled_by is None:
             registry.async_update_entity(
                 entity.entity_id, disabled_by=er.RegistryEntryDisabler.INTEGRATION

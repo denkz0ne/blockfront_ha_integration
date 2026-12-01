@@ -17,9 +17,9 @@ The integration creates selected sensors for:
 - Brigade name, tag, your role, member count/capacity, rank, and score.
 - Bootcamp completion as a binary sensor.
 - A 128 px Minecraft profile avatar as an image entity from MC-Heads.
-- Rank and skill-rank sensors with their matching Vuis badge as the entity picture; each sensor also exposes its own badge URL attribute.
+- Rank and skill-rank sensors with their matching Vuis badge as the entity picture; each sensor also exposes its own badge URL attribute. Separate Rank and Skill Rank camera entities serve those same badges through Home Assistant.
 
-Use the Rank and Skill Rank sensors directly in entity cards to show their badges. The profile image is a separate image entity and can be placed in a Picture Entity card. MC-Heads documents UUID-based avatar URLs and caches avatars upstream.
+Use the Rank and Skill Rank sensors directly in entity cards to show their badges. The profile image is a separate image entity. The camera entities can be used in Picture Entity cards or any card that accepts a camera source. MC-Heads documents UUID-based avatar URLs and caches avatars upstream.
 
 Vuis map pages, map statistics, the full latest-match player table, match duration, team casualties, global online count, official monthly standings, map ratings, captures, K/HS, and Commander XP are not exposed as integration entities.
 
