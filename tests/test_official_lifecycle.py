@@ -130,7 +130,15 @@ async def test_registry_disables_unsupported_entities_and_respects_user_choice()
 
 def test_parser_results_sync_entities_and_failed_endpoints_keep_previous_selection():
     rows = catalog()
-    previous = ["kills", "deaths", "rank", "bootcamp", "latest_match", "latest_match_map", "brigade_name"]
+    previous = [
+        "kills",
+        "deaths",
+        "rank",
+        "bootcamp",
+        "latest_match",
+        "latest_match_map",
+        "brigade_name",
+    ]
     runtime = {
         "vuis_profile": SimpleNamespace(
             last_update_success=True,
