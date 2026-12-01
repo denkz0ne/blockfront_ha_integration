@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1 — 2026-12-01
+
+- Parse the current lowercase Vuis profile heading and nested rank/skill-rank markup.
+- Send browser-style navigation headers when fetching Vuis pages so profile and match tables are returned consistently.
+
 ## 1.0.0 — 2026-11-17
 
 - Restore Vuis public player, match, brigade, and brigade-scoreboard pages as the primary data source.
