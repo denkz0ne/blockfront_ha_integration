@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import re
 import time
 from urllib.parse import urlsplit
@@ -154,7 +153,7 @@ class BlockFrontRankCamera(Camera):
                         return None
                     chunks.append(chunk)
                 image = b"".join(chunks)
-        except (aiohttp.ClientError, asyncio.TimeoutError):
+        except (TimeoutError, aiohttp.ClientError):
             return None
         if (
             not image
