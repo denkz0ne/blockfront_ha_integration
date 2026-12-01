@@ -117,7 +117,22 @@ class VuisClient:
                     url,
                     timeout=aiohttp.ClientTimeout(total=20),
                     allow_redirects=False,
-                    headers={"Accept": "text/html"},
+                    headers={
+                        "User-Agent": (
+                            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                            "AppleWebKit/537.36 (KHTML, like Gecko) "
+                            "Chrome/158.0.0.0 Safari/537.36"
+                        ),
+                        "Accept": (
+                            "text/html,application/xhtml+xml,application/xml;"
+                            "q=0.9,image/avif,image/webp,*/*;q=0.8"
+                        ),
+                        "Accept-Language": "en-US,en;q=0.9,sk;q=0.8",
+                        "Sec-Fetch-Dest": "document",
+                        "Sec-Fetch-Mode": "navigate",
+                        "Sec-Fetch-Site": "none",
+                        "Upgrade-Insecure-Requests": "1",
+                    },
                 ) as response:
                     if response.status == 404:
                         raise VuisError("Player or public statistics page was not found")
@@ -164,9 +179,17 @@ def _integer(value):
 
 def _field(lines, label):
     prefix = f"{label}:"
-    for line in lines:
+    for index, line in enumerate(lines):
         if line.casefold().startswith(prefix.casefold()):
-            return line[len(prefix) :].strip()
+            value = line[len(prefix) :].strip()
+            if value:
+                return value
+            # Vuis wraps Rank and Skill Rank in nested divs, placing their
+            # values on the next parsed text line.
+            return next(
+                (following.strip() for following in lines[index + 1 :] if following.strip()),
+                None,
+            )
     return None
 
 
@@ -208,7 +231,11 @@ def parse_profile(source, expected_uuid=None):
     """Normalize one public Vuis player stats page."""
     page = _parse_page(source)
     text = "\n".join(page.lines)
-    name_match = re.search(r"Stats for player\s+([A-Za-z0-9_]{3,16})", text)
+    name_match = re.search(
+        r"\\bStats\\s+for\\s+player\\s+([A-Za-z0-9_]{3,16})",
+        text,
+        re.IGNORECASE,
+    )
     if not name_match:
         raise VuisError("Vuis did not return a player profile")
     username = name_match.group(1)
