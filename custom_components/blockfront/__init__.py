@@ -6,7 +6,12 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .official import DEFAULT_URL, normalize_url
-from .official_runtime import catalog, create_official_runtime, selected
+from .official_runtime import (
+    catalog,
+    create_official_runtime,
+    reconcile_enabled_metrics,
+    selected,
+)
 from .vuis import VuisError, resolve_player
 
 DOMAIN = "blockfront"
@@ -46,7 +51,26 @@ async def async_migrate_entry(hass, entry):
 
 async def async_setup_entry(hass, entry):
     rows = await hass.async_add_executor_job(catalog)
-    runtime = create_official_runtime(hass, entry, rows)
+    runtime = create_official_runtime(hass, entry, rows, include_all=True)
+    for coordinator in runtime.values():
+        await coordinator.async_refresh()
+
+    enabled_metrics = reconcile_enabled_metrics(
+        rows, runtime, entry.options.get("enabled_metrics")
+    )
+    if enabled_metrics is not None and enabled_metrics != entry.options.get("enabled_metrics"):
+        hass.config_entries.async_update_entry(
+            entry, options={**entry.options, "enabled_metrics": enabled_metrics}
+        )
+
+    active_endpoints = {row["endpoint"] for row in rows if selected(entry, row)}
+    if "vuis_brigade" in active_endpoints:
+        active_endpoints.add("vuis_profile")
+    runtime = {
+        endpoint: coordinator
+        for endpoint, coordinator in runtime.items()
+        if endpoint in active_endpoints
+    }
     entry.runtime_data = {"coordinators": runtime, "catalog": rows}
     registry = er.async_get(hass)
     uuid = entry.data["player_uuid"]
@@ -65,12 +89,6 @@ async def async_setup_entry(hass, entry):
     )
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
 
-    async def refresh():
-        for coordinator in runtime.values():
-            await coordinator.async_refresh()
-
-    task = hass.async_create_task(refresh(), "blockfront_official_initial_refresh")
-    entry.async_on_unload(task.cancel)
     return True
 
 

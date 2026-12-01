@@ -232,7 +232,7 @@ def parse_profile(source, expected_uuid=None):
     page = _parse_page(source)
     text = "\n".join(page.lines)
     name_match = re.search(
-        r"\\bStats\\s+for\\s+player\\s+([A-Za-z0-9_]{3,16})",
+        r"\bStats\s+for\s+player\s+([A-Za-z0-9_]{3,16})",
         text,
         re.IGNORECASE,
     )

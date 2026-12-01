@@ -19,7 +19,9 @@ The integration creates selected sensors for:
 
 Vuis map pages, map statistics, the full latest-match player table, match duration, team casualties, global online count, official monthly standings, map ratings, captures, K/HS, and Commander XP are not exposed as integration entities.
 
-In **Configure**, entity selection controls both created sensors and endpoint polling. Profile and latest-match pages default to 15 minutes; brigade pages default to 30 minutes. Vuis requests are serialized and separated. The refresh button requests an update for every enabled endpoint.
+On each integration setup or manual reload, the integration checks the Vuis profile, matches, and brigade parsers, then enables only entities whose values the parsers returned. A valid zero or false value counts as present. Fields absent from a successful parse are disabled by the integration and automatically re-enabled when they return. If an endpoint cannot be fetched or parsed, its previous entity selection is preserved. The optional official API fallback does not decide which entities are enabled.
+
+Profile and latest-match pages default to 15 minutes; brigade pages default to 30 minutes. Vuis requests are serialized and separated. The refresh button requests an update for every enabled endpoint.
 
 Time played is converted from Vuis hours to seconds for Home Assistant. Vuis rounds that source value to a tenth of an hour; the sensor attributes mark the converted value as rounded. Rank progress is also provided as current XP, required XP, remaining XP, and percentage. Career win rate is calculated from wins and games. Ratios are numeric and rounded to two decimals.
 

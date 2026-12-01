@@ -9,7 +9,7 @@ from homeassistant.helpers import selector
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .official import DEFAULT_URL, OfficialApi, OfficialError, normalize_url
-from .official_runtime import DEFAULT_INTERVALS, catalog, selected
+from .official_runtime import DEFAULT_INTERVALS
 from .vuis import VuisError, resolve_player, validate_username
 
 
@@ -98,7 +98,6 @@ class BlockFrontConfigFlow(ConfigFlow, domain="blockfront"):
 class BlockFrontOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input=None):
         entry = self.config_entry
-        rows = await self.hass.async_add_executor_job(catalog)
         errors = {}
         if user_input is not None:
             try:
@@ -121,11 +120,10 @@ class BlockFrontOptionsFlow(OptionsFlow):
                 except OfficialError:
                     errors["base"] = "invalid_api_key"
             if not errors:
+                if "enabled_metrics" in entry.options:
+                    user_input["enabled_metrics"] = entry.options["enabled_metrics"]
                 return self.async_create_entry(title="", data=user_input)
 
-        enabled = entry.options.get(
-            "enabled_metrics", [row["key"] for row in rows if selected(entry, row)]
-        )
         schema = {
             vol.Required(
                 "api_base_url",
@@ -137,15 +135,6 @@ class BlockFrontOptionsFlow(OptionsFlow):
                 selector.TextSelectorConfig(type=selector.TextSelectorType.PASSWORD)
             ),
             vol.Optional("remove_api_key", default=False): bool,
-            vol.Required("enabled_metrics", default=enabled): selector.SelectSelector(
-                selector.SelectSelectorConfig(
-                    multiple=True,
-                    options=[
-                        {"value": row["key"], "label": f"{row['name']} ({row['endpoint']})"}
-                        for row in rows
-                    ],
-                )
-            ),
         }
         for endpoint, default in DEFAULT_INTERVALS.items():
             schema[
